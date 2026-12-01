@@ -89,7 +89,7 @@ ${picked.length ? '\n(Please attach your photos to this email.)\n' : ''}
 Consent to be contacted by phone/email about this request: ${yes('consent_contact')}
 Consent to receive SMS text messages: ${yes('consent_sms')}
 Submitted: ${new Date().toLocaleString()} from ${location.href}`;
-    location.href = `mailto:vicaneconstructionllc@gmail.com?subject=${encodeURIComponent('Estimate request: ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
+    location.href = `mailto:estimates@vicaneconstruction.com?subject=${encodeURIComponent('Estimate request: ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
   };
 
   form.addEventListener('submit', async e => {
