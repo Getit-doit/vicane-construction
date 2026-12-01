@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Photo Manager | Vicane Construction</title>
+<link rel="icon" href="/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+  .ad-top{background:var(--ink);color:#fff}
+  .ad-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+  .ad-top .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+  .ad-top .brand img{width:44px;height:44px;border-radius:8px}
+  .ad-top .brand b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:1.1rem}
+  .ad-top nav{display:flex;gap:8px}
+  .ad-top nav a,.ad-top nav button{white-space:nowrap;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:.45em 1em;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+  main.ad{padding:28px 0 60px}
+  .card{background:#fff;border:1px solid var(--stone);border-radius:var(--radius);padding:24px;margin-bottom:22px}
+  .card h2{font-size:1.5rem;margin-bottom:.3em}
+  .card p.sub{color:var(--muted);margin:0 0 18px}
+  .ad .btn{justify-content:center}
+  .ad .btn[disabled]{opacity:.55;cursor:default}
+  .ad input[type=text],.ad input[inputmode]{width:100%;font:inherit;padding:.8em 1em;border:1px solid var(--stone);border-radius:10px;background:#fff}
+  .ad input:focus{outline:2px solid var(--green);outline-offset:1px}
+  .code{font-size:1.6rem !important;letter-spacing:.4em;text-align:center;max-width:260px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .msg{margin:14px 0 0;padding:10px 14px;border-radius:10px;font-weight:600}
+  .msg.ok{background:#e3efe3;color:var(--green)}
+  .msg.err{background:#fbe9e7;color:#9b2c1f}
+  .msg[hidden],[hidden]{display:none !important}
+  .pick{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--stone);border-radius:12px;padding:26px;cursor:pointer;font-weight:600;position:relative;text-align:center}
+  .pick:hover,.pick:focus-within{border-color:var(--green);background:#f4f8f3}
+  .pick input{position:absolute;opacity:0;width:1px;height:1px}
+  .pick .i{width:26px;height:26px;color:var(--green)}
+  .queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:14px 0}
+  .queue:empty{display:none}
+  .queue div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--paper)}
+  .queue img{width:100%;height:100%;object-fit:cover}
+  .queue button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:24px;padding:0}
+  label.lbl{display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .item{border:1px solid var(--stone);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .item img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--paper)}
+  .item .body{padding:10px;display:flex;flex-direction:column;gap:8px}
+  .item .meta{font-size:.8rem;color:var(--muted)}
+  .item .acts{display:flex;gap:6px}
+  .item .acts button{flex:1;font:inherit;font-size:.85rem;padding:.5em;border-radius:8px;border:1px solid var(--stone);background:#fff;cursor:pointer}
+  .item .acts .del{color:#9b2c1f;border-color:#f0cfc9}
+  .empty{color:var(--muted);text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<header class="ad-top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.jpg" alt=""><b>Photo manager</b></a>
+    <nav><a href="/#work" target="_blank" rel="noopener">View site</a><button id="logout" hidden>Sign out</button></nav>
+  </div>
+</header>
+
+<main class="ad">
+  <div class="wrap">
+
+    <section class="card" id="login" hidden>
+      <h2>Sign in</h2>
+      <p class="sub">We'll email a 6-digit code to the Vicane inbox. No password needed.</p>
+      <div id="step1"><button class="btn btn-gold" id="send">Email me a code</button></div>
+      <div id="step2" hidden>
+        <label class="lbl" for="code">Code from the email</label>
+        <div class="row">
+          <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+          <button class="btn btn-gold" id="verify">Sign in</button>
+        </div>
+        <p class="sub" style="margin-top:12px"><button class="linkish" id="resend" style="background:none;border:0;padding:0;color:var(--green);font:inherit;cursor:pointer;text-decoration:underline">Send a new code</button></p>
+      </div>
+      <p class="msg" id="loginMsg" hidden></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <h2>Add photos</h2>
+        <p class="sub">They show in "Our Work" on the website, newest first. Phone photos are shrunk before upload and their location data is removed.</p>
+        <label class="pick"><input type="file" id="files" accept="image/*" multiple><svg class="i"><use href="#camera"/></svg><span>Choose photos</span></label>
+        <div class="queue" id="queue"></div>
+        <label class="lbl" for="caption">Caption <span style="font-weight:400;color:var(--muted)">(optional, applies to all of these photos)</span></label>
+        <input type="text" id="caption" maxlength="120" placeholder="e.g. Stamped concrete patio in Hurst">
+        <div class="row" style="margin-top:16px"><button class="btn btn-gold" id="publish" disabled>Publish photos</button></div>
+        <p class="msg" id="upMsg" hidden></p>
+      </section>
+
+      <section class="card">
+        <h2>On the website</h2>
+        <p class="sub">Edit a caption and tap Save. Changes show on the site within about a minute.</p>
+        <div class="grid" id="grid"></div>
+      </section>
+    </div>
+
+  </div>
+</main>
+<script src="/js/admin.js"></script>
+</body>
+</html>

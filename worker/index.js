@@ -2,13 +2,16 @@
 //
 //   /api/reviews   live Google rating + reviews, cached in KV (one copy for the whole world)
 //   /api/estimate  estimate form -> email to Vicane (with up to 5 photos attached)
+//   /admin         photo manager (email-code login), /api/admin/*, /api/photos, /photos/<id>-lg|sm.jpg
 //   everything else: static files from the repo, with security headers
 //
 // Secret:   GOOGLE_PLACES_API_KEY   (npx wrangler secret put GOOGLE_PLACES_API_KEY)
-// Bindings: ASSETS, REVIEWS (KV), MAILER (send_email), ESTIMATE_LIMIT (rate limit)
+// Secret:   SESSION_SECRET          (signs the admin login cookie)
+// Bindings: ASSETS, REVIEWS + PHOTOS (KV), MAILER (send_email), ESTIMATE_LIMIT + ADMIN_LIMIT (rate limits)
 // Vars:     PLACE_ID, MAIL_FROM, MAIL_TO   (wrangler.jsonc)
 
 import { EmailMessage } from 'cloudflare:email';
+import { adminApi, listPhotos, servePhoto } from './admin.js';
 
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -68,6 +71,20 @@ async function route(request, env, ctx) {
   }
 
   if (url.pathname === '/api/reviews') return reviews(env, ctx);
+  if (url.pathname === '/api/photos') return listPhotos(env);
+  if (url.pathname.startsWith('/api/admin/')) return adminApi(request, env, url);
+  const photo = url.pathname.match(/^\/photos\/([a-z0-9]+)-(lg|sm)\.jpg$/);
+  if (photo) return servePhoto(request, env, ctx, photo[1], photo[2]);
+
+  // photo manager page (not indexed by search engines)
+  if (url.pathname === '/admin' || url.pathname === '/admin/') {
+    url.pathname = '/admin.html';
+    const res = new Response((await env.ASSETS.fetch(new Request(url, request))).body, {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' },
+    });
+    return res;
+  }
+  if (url.pathname === '/admin.html') { url.pathname = '/admin'; return redirect(url); }
   if (url.pathname === '/api/estimate') return estimate(request, env);
   if (url.pathname.startsWith('/api/')) return reply(404, 'Not found');
 

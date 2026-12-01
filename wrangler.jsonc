@@ -18,11 +18,15 @@
   },
   // Shared cache for Google reviews (one copy worldwide, so Google is called ~2x a day in total).
   "kv_namespaces": [
-    { "binding": "REVIEWS", "id": "f55cef8e12674b25b0c852fe0d2e0a4c" }
+    { "binding": "REVIEWS", "id": "f55cef8e12674b25b0c852fe0d2e0a4c" },
+    // Photos uploaded through /admin
+    { "binding": "PHOTOS", "id": "a4f38160623f45b7bb738afd2b28d6bf" }
   ],
   // Estimate form: 5 requests per minute per visitor IP.
   "ratelimits": [
-    { "name": "ESTIMATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+    { "name": "ESTIMATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    // Admin login + uploads: 30 requests per minute per IP.
+    { "name": "ADMIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
   ],
   // Estimate requests. The destination must be a verified address in Email Routing for this zone.
   "send_email": [

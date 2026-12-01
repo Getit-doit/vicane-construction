@@ -5,14 +5,23 @@ if (yr) yr.textContent = new Date().getFullYear();
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// lightbox
+// lightbox: works for every photo in a [data-gallery], including ones added later
 const lb = document.getElementById('lb');
 if (lb) {
-  const shots = [...document.querySelectorAll('[data-gallery] .shot img')];
   const lbImg = lb.querySelector('img');
-  let cur = 0;
-  const show = i => { cur = (i + shots.length) % shots.length; lbImg.src = shots[cur].src; lbImg.alt = shots[cur].alt; };
-  shots.forEach((img, i) => img.parentElement.addEventListener('click', () => { show(i); lb.classList.add('open'); }));
+  let shots = [], cur = 0;
+  const show = i => {
+    cur = (i + shots.length) % shots.length;
+    const img = shots[cur];
+    lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt;
+  };
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-gallery] .shot');
+    if (!btn) return;
+    shots = [...document.querySelectorAll('[data-gallery] .shot img')];
+    show(shots.indexOf(btn.querySelector('img')));
+    lb.classList.add('open');
+  });
   lb.querySelector('.x').onclick = () => lb.classList.remove('open');
   lb.querySelector('.p').onclick = () => show(cur - 1);
   lb.querySelector('.nx').onclick = () => show(cur + 1);
@@ -24,6 +33,29 @@ if (lb) {
     if (e.key === 'ArrowRight') show(cur + 1);
   });
 }
+
+// photos uploaded through /admin (newest first). Hidden if there are none or the API isn't there.
+(async () => {
+  const box = document.getElementById('latest');
+  if (!box) return;
+  let list;
+  try { const r = await fetch('/api/photos'); if (!r.ok) return; list = await r.json(); } catch { return; }
+  if (!Array.isArray(list) || !list.length) return;
+  const show = list.slice(0, 12);
+  box.replaceChildren(...show.map(p => {
+    const fig = document.createElement('figure');
+    const b = document.createElement('button'); b.className = 'shot'; b.setAttribute('aria-label', 'View photo');
+    const img = document.createElement('img');
+    img.src = `/photos/${p.id}-sm.jpg`; img.dataset.full = `/photos/${p.id}-lg.jpg`;
+    img.alt = p.caption || 'Concrete project by Vicane Construction';
+    img.loading = 'lazy'; img.decoding = 'async';
+    if (p.w && p.h) { img.width = 700; img.height = Math.round(700 * p.h / p.w); }
+    b.append(img); fig.append(b);
+    if (p.caption) { const c = document.createElement('figcaption'); c.textContent = p.caption; fig.append(c); }
+    return fig;
+  }));
+  box.hidden = false;
+})();
 
 // estimate form -> Worker emails it to Vicane (/api/estimate), with up to 5 photos.
 // Photos are shrunk in the browser first (faster upload, and re-encoding strips GPS/EXIF data).
