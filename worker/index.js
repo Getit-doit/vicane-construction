@@ -10,13 +10,27 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // www -> apex
-    if (url.hostname.startsWith('www.')) {
-      url.hostname = url.hostname.slice(4);
+    // www -> apex, http -> https (skipped on localhost for wrangler dev)
+    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    if (url.hostname.startsWith('www.') || (url.protocol === 'http:' && !local)) {
+      url.hostname = url.hostname.replace(/^www\./, '');
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
+
+    // one URL per page: /index.html -> /
+    if (url.pathname.endsWith('/index.html')) {
+      url.pathname = url.pathname.slice(0, -'index.html'.length);
       return Response.redirect(url.toString(), 301);
     }
 
     if (url.pathname === '/api/reviews') return reviews(env, ctx, url);
+
+    // folder URLs serve their index.html
+    if (url.pathname.endsWith('/')) {
+      url.pathname += 'index.html';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
 
     return env.ASSETS.fetch(request);
   },
