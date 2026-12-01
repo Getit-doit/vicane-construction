@@ -14,7 +14,7 @@
   "vars": {
     "PLACE_ID": "ChIJ_0JEv-1D-AwRfuiYmfwnsMY",
     "MAIL_FROM": "estimates@vicaneconstruction.com",
-    "MAIL_TO": "vicaneconstructionllc@gmail.com"
+    "MAIL_TO": "vicane676@gmail.com"
   },
   // Shared cache for Google reviews (one copy worldwide, so Google is called ~2x a day in total).
   "kv_namespaces": [
@@ -26,7 +26,7 @@
   ],
   // Estimate requests. The destination must be a verified address in Email Routing for this zone.
   "send_email": [
-    { "name": "MAILER", "destination_address": "vicaneconstructionllc@gmail.com" }
+    { "name": "MAILER", "destination_address": "vicane676@gmail.com" }
   ],
   "routes": [
     { "pattern": "vicaneconstruction.com", "custom_domain": true },
