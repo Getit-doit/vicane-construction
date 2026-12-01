@@ -55,6 +55,18 @@ async function route(request, env, ctx) {
     return redirect(url);
   }
 
+  // short link to send customers to: vicaneconstruction.com/review -> Google "write a review"
+  // 302 (not 301) so browsers don't cache it and we can change the target later
+  if (/^\/(review|reviews|google)\/?$/i.test(url.pathname)) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(env.PLACE_ID)}`,
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
   if (url.pathname === '/api/reviews') return reviews(env, ctx);
   if (url.pathname === '/api/estimate') return estimate(request, env);
   if (url.pathname.startsWith('/api/')) return reply(404, 'Not found');
