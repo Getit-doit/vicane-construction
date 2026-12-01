@@ -6,6 +6,7 @@
 //   index          JSON list [{ id, caption, w, h, added }], newest first
 //   img:<id>:lg    JPEG, longest side 1600 px (lightbox)
 //   img:<id>:sm    JPEG, longest side 700 px (grid)
+//   faq            JSON list [{ q, a }] (when he has edited the FAQ; otherwise the page's built-in FAQ is used)
 
 import { EmailMessage } from 'cloudflare:email';
 
@@ -16,6 +17,7 @@ const MAX_PHOTOS = 200;
 const MAX_LG = 4 * 1024 * 1024;
 const MAX_SM = 1024 * 1024;
 const COOKIE = 'vc_admin';
+const FAQ_MAX = 25, FAQ_Q = 200, FAQ_A = 1500;
 
 // ---------- public: photo list + images ----------
 
@@ -64,6 +66,9 @@ export async function adminApi(request, env, url) {
   if (path === '/me' && method === 'GET') return json(200, { ok: true });
   if (path === '/photos' && method === 'GET') return json(200, (await env.PHOTOS.get('index', 'json')) || []);
   if (path === '/photos' && method === 'POST') return upload(request, env);
+
+  if (path === '/faq' && method === 'GET') return json(200, await getFaq(env));
+  if (path === '/faq' && method === 'PUT') return saveFaq(request, env);
 
   const m = path.match(/^\/photos\/([a-z0-9]{8,40})$/);
   if (m && method === 'DELETE') return remove(env, m[1]);
@@ -185,6 +190,68 @@ async function edit(request, env, id) {
   if (body.move === 'top') index.unshift(...index.splice(i, 1));
   await env.PHOTOS.put('index', JSON.stringify(index));
   return json(200, { ok: true });
+}
+
+// ---------- FAQ ----------
+
+// The FAQ he saved, or the one built into index.html (read from its search data).
+async function getFaq(env) {
+  const saved = await env.PHOTOS.get('faq', 'json');
+  if (saved) return { items: saved, custom: true };
+  return { items: await builtInFaq(env), custom: false };
+}
+
+async function builtInFaq(env) {
+  const res = await env.ASSETS.fetch('https://assets.local/index.html');
+  let text = '';
+  await new HTMLRewriter().on('script#faq-ld', { text(t) { text += t.text; } }).transform(res).arrayBuffer();
+  try {
+    return (JSON.parse(text).mainEntity || []).map(e => ({ q: e.name, a: e.acceptedAnswer?.text || '' }));
+  } catch { return []; }
+}
+
+async function saveFaq(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json(400, { message: 'Bad request' }); }
+  if (body?.reset === true) { await env.PHOTOS.delete('faq'); return json(200, { ok: true }); }
+  const items = Array.isArray(body?.items) ? body.items : null;
+  if (!items) return json(400, { message: 'Bad request' });
+  if (items.length > FAQ_MAX) return json(400, { message: `Up to ${FAQ_MAX} questions.` });
+  const clean = [];
+  for (const it of items) {
+    const q = String(it?.q ?? '').replace(/\s+/g, ' ').trim();
+    const a = String(it?.a ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    if (!q && !a) continue;
+    if (!q || !a) return json(400, { message: 'Every question needs an answer (and every answer a question).' });
+    if (q.length > FAQ_Q) return json(400, { message: `Questions can be up to ${FAQ_Q} characters.` });
+    if (a.length > FAQ_A) return json(400, { message: `Answers can be up to ${FAQ_A} characters.` });
+    clean.push({ q, a });
+  }
+  await env.PHOTOS.put('faq', JSON.stringify(clean));
+  return json(200, { ok: true, count: clean.length });
+}
+
+// Puts his saved FAQ into the home page: the visible questions and Google's FAQ data, so they always match.
+export async function withFaq(response, env) {
+  const items = await env.PHOTOS.get('faq', { type: 'json', cacheTtl: 60 });
+  if (!items) return response;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const html = items.map(({ q, a }) =>
+    `<details class="qa reveal"><summary>${esc(q)}</summary>${a.split(/\n\n+/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</details>`).join('');
+  const ld = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'FAQPage', '@id': 'https://vicaneconstruction.com/#faq',
+    mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  }, null, 1).replace(/</g, '\\u003c');
+
+  const out = new HTMLRewriter()
+    .on('#faq-list', { element(el) { el.setInnerContent(html, { html: true }); } })
+    .on('script#faq-ld', { element(el) { items.length ? el.setInnerContent(ld, { html: true }) : el.remove(); } })
+    .on('#faq', { element(el) { if (!items.length) el.remove(); } })
+    .transform(response);
+  const res = new Response(out.body, out);
+  res.headers.delete('etag');
+  res.headers.set('cache-control', 'no-cache');
+  return res;
 }
 
 // ---------- helpers ----------

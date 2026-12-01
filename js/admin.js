@@ -149,3 +149,76 @@ async function loadGrid() {
 }
 
 start();
+
+// ---------- tabs ----------
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab !== 'faq' && faqDirty && !confirm('You have unsaved FAQ changes. Leave without saving?')) return;
+  document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('tab-photos').hidden = b.dataset.tab !== 'photos';
+  $('tab-faq').hidden = b.dataset.tab !== 'faq';
+  if (b.dataset.tab === 'faq' && !faqLoaded) loadFaq();
+});
+
+// ---------- FAQ editor ----------
+let faq = [], faqLoaded = false, faqDirty = false;
+const setDirty = d => { faqDirty = d; $('faqDirty').hidden = !d; $('faqSave').disabled = !d; };
+window.addEventListener('beforeunload', e => { if (faqDirty) { e.preventDefault(); e.returnValue = ''; } });
+
+async function loadFaq() {
+  const r = await api('/faq');
+  if (r.status === 401) return location.reload();
+  faq = r.ok ? r.data.items.map(x => ({ ...x })) : [];
+  faqLoaded = true;
+  $('faqReset').hidden = !(r.ok && r.data.custom);
+  setDirty(false);
+  drawFaq();
+}
+
+function drawFaq() {
+  const list = $('faqList');
+  if (!faq.length) {
+    const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No questions. The FAQ section is hidden on the site until you add one.';
+    return list.replaceChildren(p);
+  }
+  list.replaceChildren(...faq.map((item, i) => {
+    const box = document.createElement('div'); box.className = 'faq-item';
+    const num = document.createElement('div'); num.className = 'num'; num.textContent = `Question ${i + 1}`;
+    const q = document.createElement('input'); q.type = 'text'; q.maxLength = 200; q.value = item.q; q.placeholder = 'Question';
+    q.oninput = () => { item.q = q.value; setDirty(true); };
+    const a = document.createElement('textarea'); a.maxLength = 1500; a.value = item.a; a.placeholder = 'Answer';
+    a.oninput = () => { item.a = a.value; setDirty(true); };
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const mk = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; return b; };
+    const up = mk('↑ Up', () => { [faq[i - 1], faq[i]] = [faq[i], faq[i - 1]]; setDirty(true); drawFaq(); }); up.disabled = i === 0;
+    const down = mk('↓ Down', () => { [faq[i + 1], faq[i]] = [faq[i], faq[i + 1]]; setDirty(true); drawFaq(); }); down.disabled = i === faq.length - 1;
+    const del = mk('Delete', () => { if (!confirm('Delete this question?')) return; faq.splice(i, 1); setDirty(true); drawFaq(); }, 'del');
+    acts.append(up, down, del);
+    box.append(num, q, a, acts);
+    return box;
+  }));
+}
+
+$('faqAdd').onclick = () => {
+  if (faq.length >= 25) return say($('faqMsg'), 'Up to 25 questions.', false);
+  faq.push({ q: '', a: '' }); setDirty(true); drawFaq();
+  const items = $('faqList').querySelectorAll('.faq-item input');
+  items[items.length - 1].focus();
+};
+
+$('faqSave').onclick = async () => {
+  const missing = faq.findIndex(x => (x.q.trim() && !x.a.trim()) || (!x.q.trim() && x.a.trim()));
+  if (missing >= 0) return say($('faqMsg'), `Question ${missing + 1} needs both a question and an answer.`, false);
+  $('faqSave').disabled = true;
+  const r = await api('/faq', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: faq }) });
+  if (r.status === 401) return location.reload();
+  if (!r.ok) { $('faqSave').disabled = false; return say($('faqMsg'), r.data.message || 'Could not save.', false); }
+  say($('faqMsg'), 'Saved. The FAQ on the website updates within about a minute.', true);
+  await loadFaq();
+};
+
+$('faqReset').onclick = async () => {
+  if (!confirm('Put back the original FAQ from when the site was built? Your edits will be replaced.')) return;
+  const r = await api('/faq', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reset: true }) });
+  say($('faqMsg'), r.ok ? 'Original FAQ restored.' : 'Could not restore.', r.ok);
+  await loadFaq();
+};

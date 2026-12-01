@@ -11,7 +11,7 @@
 // Vars:     PLACE_ID, MAIL_FROM, MAIL_TO   (wrangler.jsonc)
 
 import { EmailMessage } from 'cloudflare:email';
-import { adminApi, listPhotos, servePhoto } from './admin.js';
+import { adminApi, listPhotos, servePhoto, withFaq } from './admin.js';
 
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -90,10 +90,15 @@ async function route(request, env, ctx) {
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return reply(405, 'Method not allowed');
 
-  // folder URLs serve their index.html
+  // folder URLs serve their index.html (the home page gets his edited FAQ, if any)
   if (url.pathname.endsWith('/')) {
     url.pathname += 'index.html';
-    return env.ASSETS.fetch(new Request(url, request));
+    if (url.pathname !== '/index.html') return env.ASSETS.fetch(new Request(url, request));
+    // the home page can change when he edits the FAQ, so never answer "not modified" from the file's ETag
+    const headers = new Headers(request.headers);
+    headers.delete('if-none-match'); headers.delete('if-modified-since');
+    const res = await env.ASSETS.fetch(new Request(url, { method: request.method, headers }));
+    return res.status === 200 ? withFaq(res, env) : res;
   }
   return env.ASSETS.fetch(request);
 }
