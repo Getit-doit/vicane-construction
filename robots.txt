@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://getit-doit.github.io/vicane-construction/sitemap.xml
+Sitemap: https://vicaneconstruction.com/sitemap.xml

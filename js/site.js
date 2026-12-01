@@ -45,3 +45,58 @@ Consent to receive SMS text messages: ${yes('consent_sms')}
 Submitted: ${new Date().toLocaleString()} from ${location.href}`;
   location.href = `mailto:vicaneconstructionllc@gmail.com?subject=${encodeURIComponent('Estimate request: ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
 });
+
+// live Google rating + reviews (served by the Cloudflare Worker at /api/reviews).
+// If the API isn't there (local file, old host, Google down), the static numbers stay.
+(async () => {
+  const list = document.getElementById('rv-list');
+  if (!list) return;
+  let d;
+  try {
+    const r = await fetch('/api/reviews', { headers: { accept: 'application/json' } });
+    if (!r.ok) return;
+    d = await r.json();
+  } catch { return; }
+  if (!d || typeof d.rating !== 'number') return;
+
+  const score = d.rating.toFixed(1);
+  const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  document.querySelectorAll('[data-rv="score"]').forEach(el => el.textContent = score);
+  document.querySelectorAll('[data-rv="count"]').forEach(el => el.textContent = d.count);
+  document.querySelectorAll('[data-rv="stars"]').forEach(el => {
+    el.textContent = starStr(d.rating);
+    el.setAttribute('aria-label', `${score} out of 5 stars`);
+  });
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const safe = u => (typeof u === 'string' && u.startsWith('https://')) ? u : null;
+
+  (d.reviews || []).filter(rv => rv.text).forEach(rv => {
+    const card = el('article', 'rv');
+    const who = el('div', 'who');
+    const photo = safe(rv.photo);
+    if (photo) {
+      const img = el('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.width = 38; img.height = 38;
+      who.append(img);
+    } else {
+      who.append(el('span', 'av', (rv.author || '?').trim().charAt(0).toUpperCase()));
+    }
+    const meta = el('div');
+    const name = el('div', 'name');
+    const authorUri = safe(rv.authorUri);
+    if (authorUri) { const a = el('a', null, rv.author); a.href = authorUri; a.target = '_blank'; a.rel = 'noopener'; name.append(a); }
+    else name.textContent = rv.author;
+    meta.append(name, el('div', 'when', rv.when));
+    who.append(meta);
+    const stars = el('div', 'stars', starStr(rv.rating || 5));
+    stars.setAttribute('aria-label', `${rv.rating} out of 5 stars`);
+    card.append(who, stars, el('p', null, rv.text));
+    const uri = safe(rv.uri);
+    if (uri) { const a = el('a', 'more', 'Read on Google →'); a.href = uri; a.target = '_blank'; a.rel = 'noopener'; card.append(a); }
+    list.append(card);
+  });
+  if (list.children.length) {
+    list.hidden = false;
+    document.getElementById('rv-credit').hidden = false;
+  }
+})();

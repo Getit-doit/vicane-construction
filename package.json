@@ -1,0 +1,24 @@
+{
+  "name": "vicane-construction",
+  "version": "1.0.0",
+  "description": "Vicane Construction LLC website",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Getit-doit/vicane-construction.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Getit-doit/vicane-construction/issues"
+  },
+  "homepage": "https://github.com/Getit-doit/vicane-construction#readme",
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "private": true
+}
