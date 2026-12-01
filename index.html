@@ -25,7 +25,7 @@
   "priceRange": "$$",
   "address": {"@type": "PostalAddress", "addressLocality": "Euless", "addressRegion": "TX", "addressCountry": "US"},
   "areaServed": "Texas",
-  "sameAs": ["https://www.facebook.com/VicaneLLC/"]
+  "sameAs": ["https://www.facebook.com/VicaneLLC/", "https://www.google.com/maps?cid=14316987181272983678"]
 }
 </script>
 <style>
@@ -134,7 +134,10 @@
   .step h3{font-size:1.25rem;margin-bottom:.35em}
   .step p{margin:0;color:var(--muted)}
   .reviews{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--radius);padding:26px 30px}
+  .reviews .rating{display:flex;align-items:center;gap:.5em}
+  .reviews .score{font-family:Oswald,sans-serif;font-size:1.9rem;color:#fff;line-height:1}
   .reviews .stars{color:var(--gold);letter-spacing:.15em;font-size:1.3rem}
+  .rev-btns{display:flex;gap:12px;flex-wrap:wrap}
   .reviews p{margin:.2em 0 0;color:#c6c7bf}
 
   /* contact */
@@ -207,7 +210,9 @@
   <symbol id="shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
   <symbol id="home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></symbol>
-  <symbol id="drive" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M8 3L3 21M16 3l5 18M12 4v3M12 10v3M12 16v4"/></symbol>
+  <symbol id="g" viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 10.2H12v3.9h5.5c-.5 2.5-2.6 4-5.5 4a6.1 6.1 0 1 1 3.9-10.8l2.9-2.8A10 10 0 1 0 12 22c5.6 0 9.8-3.9 9.8-9.9 0-.6 0-1.3-.2-1.9z"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></symbol>
+  <symbol id="drive"viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M8 3L3 21M16 3l5 18M12 4v3M12 10v3M12 16v4"/></symbol>
   <symbol id="patio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 7h18v10H3zM9 7v10M15 7v10M3 12h18"/></symbol>
   <symbol id="walk" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20l4-16h8l4 16zM6 14h12M7 9h10"/></symbol>
   <symbol id="slab" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 15l10-5 10 5-10 5zM2 15v2l10 5 10-5v-2"/></symbol>
@@ -346,13 +351,16 @@
         <div class="step reveal"><h3>Get a free estimate</h3><p>We look at the job and give you a clear price, with no surprises.</p></div>
         <div class="step reveal"><h3>We build it</h3><p>Our crew shows up, does the work right and cleans up after.</p></div>
       </div>
-      <div class="reviews reveal">
+      <div class="reviews reveal" id="reviews">
         <div>
-          <div class="stars" aria-hidden="true">★★★★★</div>
-          <h3 style="font-size:1.4rem">See what our customers say</h3>
-          <p>Read reviews from homeowners we've worked for.</p>
+          <div class="rating"><span class="score">4.9</span><span class="stars" aria-label="4.9 out of 5 stars">★★★★★</span></div>
+          <h3 style="font-size:1.4rem">63 reviews on Google</h3>
+          <p>See what homeowners say about our work. Worked with us? We'd love to hear from you.</p>
         </div>
-        <a class="btn btn-gold" href="https://www.angi.com/companylist/us/tx/euless/vicane-construction-llc-reviews-10093079.htm" target="_blank" rel="noopener">Read our reviews</a>
+        <div class="rev-btns">
+          <a class="btn btn-gold" href="https://search.google.com/local/reviews?placeid=ChIJ_0JEv-1D-AwRfuiYmfwnsMY" target="_blank" rel="noopener"><svg class="i"><use href="#g"/></svg>Read our Google reviews</a>
+          <a class="btn btn-ghost" href="https://search.google.com/local/writereview?placeid=ChIJ_0JEv-1D-AwRfuiYmfwnsMY" target="_blank" rel="noopener"><svg class="i"><use href="#star"/></svg>Leave us a review</a>
+        </div>
       </div>
     </div>
   </section>
@@ -368,6 +376,7 @@
           <a href="mailto:vicaneconstructionllc@gmail.com"><svg><use href="#mail"/></svg><span>vicaneconstructionllc@gmail.com<small>Email us anytime</small></span></a>
           <div><svg><use href="#pin"/></svg><span>Dallas–Fort Worth, TX<small>Serving all of Texas</small></span></div>
           <a href="https://www.facebook.com/VicaneLLC/" target="_blank" rel="noopener"><svg><use href="#fb"/></svg><span>Facebook<small>See our latest jobs</small></span></a>
+          <a href="https://search.google.com/local/writereview?placeid=ChIJ_0JEv-1D-AwRfuiYmfwnsMY" target="_blank" rel="noopener"><svg><use href="#star"/></svg><span>Leave us a Google review<small>4.9 ★ from 63 reviews</small></span></a>
         </div>
       </div>
       <form id="estimate" class="reveal">
@@ -393,7 +402,7 @@
   <div class="wrap foot">
     <a class="brand" href="#top"><img src="img/logo.jpg" alt=""><span><b>Vicane Construction LLC</b><small>Concrete &amp; Masonry</small></span></a>
     <div>
-      <a href="tel:+18177149858">(817) 714-9858</a> · <a href="mailto:vicaneconstructionllc@gmail.com">Email</a> · <a href="https://www.facebook.com/VicaneLLC/" target="_blank" rel="noopener">Facebook</a><br>
+      <a href="tel:+18177149858">(817) 714-9858</a> · <a href="mailto:vicaneconstructionllc@gmail.com">Email</a> · <a href="https://www.facebook.com/VicaneLLC/" target="_blank" rel="noopener">Facebook</a> · <a href="https://search.google.com/local/reviews?placeid=ChIJ_0JEv-1D-AwRfuiYmfwnsMY" target="_blank" rel="noopener">Google reviews</a><br>
       © <span id="yr">2026</span> Vicane Construction LLC. Licensed &amp; insured.
     </div>
   </div>
