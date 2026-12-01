@@ -25,15 +25,19 @@ if (lb) {
   });
 }
 
-// estimate form -> email (consent choices are included in the message)
+// estimate form -> Worker emails it to Vicane (/api/estimate).
+// If that fails (old host, network), fall back to opening the visitor's email app.
 const form = document.getElementById('estimate');
-if (form) form.addEventListener('submit', e => {
-  e.preventDefault();
-  const f = new FormData(form);
-  const yes = n => f.get(n) ? 'YES' : 'NO';
-  const body =
+if (form) {
+  const loaded = Date.now();
+  const msg = document.getElementById('form-msg');
+  const show = (text, ok) => { if (!msg) return; msg.textContent = text; msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.hidden = false; };
+  const mailto = f => {
+    const yes = n => f.get(n) ? 'YES' : 'NO';
+    const body =
 `Name: ${f.get('name')}
 Phone: ${f.get('phone')}
+Email: ${f.get('email') || ''}
 City: ${f.get('city')}
 Project: ${f.get('type')}
 
@@ -43,8 +47,48 @@ ${f.get('details')}
 Consent to be contacted by phone/email about this request: ${yes('consent_contact')}
 Consent to receive SMS text messages: ${yes('consent_sms')}
 Submitted: ${new Date().toLocaleString()} from ${location.href}`;
-  location.href = `mailto:vicaneconstructionllc@gmail.com?subject=${encodeURIComponent('Estimate request: ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
-});
+    location.href = `mailto:vicaneconstructionllc@gmail.com?subject=${encodeURIComponent('Estimate request: ' + f.get('type'))}&body=${encodeURIComponent(body)}`;
+  };
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    const label = btn.innerHTML;
+    btn.textContent = 'Sending…';
+    let res;
+    try {
+      res = await fetch('/api/estimate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: f.get('name'), phone: f.get('phone'), email: f.get('email'), city: f.get('city'),
+          type: f.get('type'), details: f.get('details'),
+          consent_contact: !!f.get('consent_contact'), consent_sms: !!f.get('consent_sms'),
+          website: f.get('website'), t: loaded, page: location.href,
+        }),
+      });
+    } catch { res = null; }
+    btn.disabled = false;
+    btn.innerHTML = label;
+
+    if (res && res.ok) {
+      form.classList.add('sent');
+      show(`Thanks, ${f.get('name')}! Your request was sent. We'll be in touch soon. Need us sooner? Call (817) 714-9858.`, true);
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (res && res.status === 400) {
+      const d = await res.json().catch(() => ({}));
+      show(d.message || 'Please check the form and try again.', false);
+      return;
+    }
+    // server missing or failed: use the visitor's email app instead
+    show('We could not send this from the website, so we opened your email app instead. You can also call (817) 714-9858.', false);
+    mailto(f);
+  });
+}
 
 // live Google rating + reviews (served by the Cloudflare Worker at /api/reviews).
 // If the API isn't there (local file, old host, Google down), the static numbers stay.

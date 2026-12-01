@@ -224,3 +224,10 @@
 .rv-credit{margin:12px 0 0;font-size:.85rem;color:#6b6c66;display:flex;align-items:center;gap:6px}
 .rv-credit .i{width:16px;height:16px}
 .rv-list[hidden],.rv-credit[hidden]{display:none}
+form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form label small{font-weight:400;color:var(--muted)}
+.form-msg{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:10px;font-weight:600;text-align:center}
+.form-msg.ok{background:#e3efe3;color:var(--green)}
+.form-msg.err{background:#fbe9e7;color:#9b2c1f}
+.form-msg[hidden]{display:none}
+form.sent > :not(h3):not(.form-msg){display:none}

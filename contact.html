@@ -70,18 +70,21 @@
         <h3>Request an estimate</h3>
         <label>Name<input name="name" required autocomplete="name"></label>
         <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+        <label>Email <small>(optional)</small><input name="email" type="email" autocomplete="email"></label>
         <label>City<input name="city" autocomplete="address-level2"></label>
-        <label>Project type
+        <label class="full">Project type
           <select name="type">
             <option>Driveway</option><option>Patio</option><option>Sidewalk / walkway</option>
             <option>Slab / foundation</option><option>Stone wall / steps</option><option>Repair</option><option>Other</option>
           </select>
         </label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="full">Tell us about the job<textarea name="details" placeholder="Size, timeline, anything we should know"></textarea></label>
         <label class="check full"><input type="checkbox" name="consent_contact" value="yes" required><span>I authorize Vicane Construction LLC to contact me by phone or email at the number and address I provided about my estimate request. <em>(Required)</em></span></label>
         <label class="check full"><input type="checkbox" name="consent_sms" value="yes"><span>I agree to receive SMS text messages from Vicane Construction LLC about my estimate, scheduling and project updates. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="sms-terms.html">SMS Terms</a> and <a href="privacy.html">Privacy Policy</a>. <em>(Optional)</em></span></label>
         <button class="btn btn-gold" type="submit"><svg class="i"><use href="#mail"/></svg>Send request</button>
-        <p class="note">This opens your email app with the details filled in. By sending, you agree to our <a href="privacy.html">Privacy Policy</a>.</p>
+        <p class="form-msg" id="form-msg" role="status" hidden></p>
+        <p class="note">We will get back to you as soon as we can. By sending, you agree to our <a href="privacy.html">Privacy Policy</a>.</p>
       </form>
     </div>
   </section>

@@ -12,8 +12,14 @@
     "html_handling": "none"
   },
   "vars": {
-    "PLACE_ID": "ChIJ_0JEv-1D-AwRfuiYmfwnsMY"
+    "PLACE_ID": "ChIJ_0JEv-1D-AwRfuiYmfwnsMY",
+    "MAIL_FROM": "estimates@vicaneconstruction.com",
+    "MAIL_TO": "vicaneconstructionllc@gmail.com"
   },
+  // Estimate requests. The destination must be a verified address in Email Routing for this zone.
+  "send_email": [
+    { "name": "MAILER", "destination_address": "vicaneconstructionllc@gmail.com" }
+  ],
   "routes": [
     { "pattern": "vicaneconstruction.com", "custom_domain": true },
     { "pattern": "www.vicaneconstruction.com", "custom_domain": true }
