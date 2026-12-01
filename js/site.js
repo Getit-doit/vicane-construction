@@ -25,13 +25,55 @@ if (lb) {
   });
 }
 
-// estimate form -> Worker emails it to Vicane (/api/estimate).
-// If that fails (old host, network), fall back to opening the visitor's email app.
+// estimate form -> Worker emails it to Vicane (/api/estimate), with up to 5 photos.
+// Photos are shrunk in the browser first (faster upload, and re-encoding strips GPS/EXIF data).
+// If the Worker can't be reached, fall back to opening the visitor's email app.
 const form = document.getElementById('estimate');
 if (form) {
+  const MAX_PHOTOS = 5;
   const loaded = Date.now();
   const msg = document.getElementById('form-msg');
+  const picker = form.querySelector('input[name=photos]');
+  const thumbs = document.getElementById('thumbs');
+  let picked = [];
+
   const show = (text, ok) => { if (!msg) return; msg.textContent = text; msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.hidden = false; };
+
+  const drawThumbs = () => {
+    thumbs.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+    thumbs.replaceChildren(...picked.map((file, i) => {
+      const d = document.createElement('div'); d.className = 'thumb';
+      const img = document.createElement('img'); img.alt = `Photo ${i + 1}`; img.src = URL.createObjectURL(file);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', `Remove photo ${i + 1}`);
+      x.onclick = () => { picked.splice(i, 1); drawThumbs(); };
+      d.append(img, x); return d;
+    }));
+  };
+  if (picker) picker.addEventListener('change', () => {
+    const imgs = [...picker.files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    const all = picked.concat(imgs);
+    picked = all.slice(0, MAX_PHOTOS);
+    if (all.length > MAX_PHOTOS) show(`Up to ${MAX_PHOTOS} photos. We kept the first ${MAX_PHOTOS}.`, false);
+    else if (msg && msg.classList.contains('err')) msg.hidden = true;
+    picker.value = '';
+    drawThumbs();
+  });
+
+  // longest side 1600 px, JPEG ~80%. Falls back to the original file if the browser can't decode it (e.g. HEIC on some desktops).
+  const shrink = async file => {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close?.();
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+      if (blob) return blob;
+    } catch {}
+    return file;
+  };
+
   const mailto = f => {
     const yes = n => f.get(n) ? 'YES' : 'NO';
     const body =
@@ -42,7 +84,7 @@ City: ${f.get('city')}
 Project: ${f.get('type')}
 
 ${f.get('details')}
-
+${picked.length ? '\n(Please attach your photos to this email.)\n' : ''}
 ---
 Consent to be contacted by phone/email about this request: ${yes('consent_contact')}
 Consent to receive SMS text messages: ${yes('consent_sms')}
@@ -54,32 +96,34 @@ Submitted: ${new Date().toLocaleString()} from ${location.href}`;
     e.preventDefault();
     const f = new FormData(form);
     const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true;
     const label = btn.innerHTML;
-    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    btn.textContent = picked.length ? 'Uploading photos…' : 'Sending…';
+
+    const out = new FormData();
+    for (const k of ['name', 'phone', 'email', 'city', 'type', 'details', 'website']) out.append(k, f.get(k) || '');
+    out.append('consent_contact', f.get('consent_contact') ? 'yes' : '');
+    out.append('consent_sms', f.get('consent_sms') ? 'yes' : '');
+    out.append('t', loaded);
+    out.append('page', location.href);
+    for (const [i, file] of picked.entries()) {
+      const b = await shrink(file);
+      out.append('photos', b, b === file ? file.name : `photo-${i + 1}.jpg`);
+    }
+
     let res;
-    try {
-      res = await fetch('/api/estimate', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          name: f.get('name'), phone: f.get('phone'), email: f.get('email'), city: f.get('city'),
-          type: f.get('type'), details: f.get('details'),
-          consent_contact: !!f.get('consent_contact'), consent_sms: !!f.get('consent_sms'),
-          website: f.get('website'), t: loaded, page: location.href,
-        }),
-      });
-    } catch { res = null; }
+    try { res = await fetch('/api/estimate', { method: 'POST', body: out }); } catch { res = null; }
     btn.disabled = false;
     btn.innerHTML = label;
 
     if (res && res.ok) {
       form.classList.add('sent');
-      show(`Thanks, ${f.get('name')}! Your request was sent. We'll be in touch soon. Need us sooner? Call (817) 714-9858.`, true);
+      show(`Thanks, ${f.get('name')}! Your request${picked.length ? ' and photos were' : ' was'} sent. We'll be in touch soon. Need us sooner? Call (817) 714-9858.`, true);
+      picked = []; drawThumbs();
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (res && res.status === 400) {
+    if (res && [400, 413, 429].includes(res.status)) {
       const d = await res.json().catch(() => ({}));
       show(d.message || 'Please check the form and try again.', false);
       return;

@@ -3,7 +3,7 @@
   "name": "vicane-construction",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-15",
-  // Set this to Vicane's Cloudflare account ID (the account that owns vicaneconstruction.com).
+  // Vicane's Cloudflare account (owns vicaneconstruction.com).
   "account_id": "f9b9578dc5bf21c69cf2af419970cc3a",
   "assets": {
     "directory": ".",
@@ -16,6 +16,14 @@
     "MAIL_FROM": "estimates@vicaneconstruction.com",
     "MAIL_TO": "vicaneconstructionllc@gmail.com"
   },
+  // Shared cache for Google reviews (one copy worldwide, so Google is called ~2x a day in total).
+  "kv_namespaces": [
+    { "binding": "REVIEWS", "id": "f55cef8e12674b25b0c852fe0d2e0a4c" }
+  ],
+  // Estimate form: 5 requests per minute per visitor IP.
+  "ratelimits": [
+    { "name": "ESTIMATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
   // Estimate requests. The destination must be a verified address in Email Routing for this zone.
   "send_email": [
     { "name": "MAILER", "destination_address": "vicaneconstructionllc@gmail.com" }

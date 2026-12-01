@@ -258,6 +258,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
   <symbol id="mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
@@ -451,7 +452,7 @@
           <a href="https://search.google.com/local/writereview?placeid=ChIJ_0JEv-1D-AwRfuiYmfwnsMY" target="_blank" rel="noopener"><svg><use href="#star"/></svg><span>Leave us a Google review<small><span data-rv="score">4.9</span> ★ from <span data-rv="count">63</span> reviews</small></span></a>
         </div>
       </div>
-      <form id="estimate" class="reveal">
+      <form id="estimate" class="reveal" enctype="multipart/form-data">
         <h3>Request an estimate</h3>
         <label>Name<input name="name" required autocomplete="name"></label>
         <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
@@ -463,6 +464,10 @@
             <option>Slab / foundation</option><option>Stone wall / steps</option><option>Repair</option><option>Other</option>
           </select>
         </label>
+        <div class="full photos">
+          <label class="photo-btn"><input type="file" name="photos" accept="image/*" multiple><svg class="i"><use href="#camera"/></svg><span>Add photos of the job <small>(optional, up to 5)</small></span></label>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="full">Tell us about the job<textarea name="details" placeholder="Size, timeline, anything we should know"></textarea></label>
         <label class="check full"><input type="checkbox" name="consent_contact" value="yes" required><span>I authorize Vicane Construction LLC to contact me by phone or email at the number and address I provided about my estimate request. <em>(Required)</em></span></label>
